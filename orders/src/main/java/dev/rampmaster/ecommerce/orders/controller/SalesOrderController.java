@@ -2,6 +2,7 @@ package dev.rampmaster.ecommerce.orders.controller;
 
 import dev.rampmaster.ecommerce.orders.model.SalesOrder;
 import dev.rampmaster.ecommerce.orders.service.SalesOrderService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,12 +39,13 @@ public class SalesOrderController {
     }
 
     @PostMapping
-    public ResponseEntity<SalesOrder> create(@RequestBody SalesOrder entity) {
+    public ResponseEntity<SalesOrder> create(@Valid @RequestBody SalesOrder entity) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entity));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SalesOrder> update(@PathVariable Long id, @RequestBody SalesOrder entity) {
+    public ResponseEntity<SalesOrder> update(@PathVariable Long id, @Valid @RequestBody SalesOrder entity) {
+
         return service.update(id, entity)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -57,4 +59,3 @@ public class SalesOrderController {
         return ResponseEntity.noContent().build();
     }
 }
-

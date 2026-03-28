@@ -1,19 +1,17 @@
 package dev.rampmaster.ecommerce.cart.controller;
 
+
+import dev.rampmaster.ecommerce.cart.DTO.CouponRequestDTO;
 import dev.rampmaster.ecommerce.cart.model.CartItem;
 import dev.rampmaster.ecommerce.cart.service.CartItemService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/carts")
@@ -28,13 +26,22 @@ public class CartItemController {
     @GetMapping
     public List<CartItem> findAll() {
         return service.findAll();
+        
+        
     }
+
+
 
     @GetMapping("/{id}")
     public ResponseEntity<CartItem> findById(@PathVariable Long id) {
         return service.findById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public List<CartItem> findByUserId(@PathVariable Long userId) {
+        return service.findbyUserId(userId);
     }
 
     @PostMapping
@@ -56,5 +63,23 @@ public class CartItemController {
         }
         return ResponseEntity.noContent().build();
     }
-}
 
+    //Cupon de descuento
+    //#NOTA CORREGIR Y PREGUNTAR SI ERA AQUIEN LE PERTENECIA EL CARRITO O QUE PRODUCTOS LLEVA EN ELCARRITO AL PROFE
+    //#MEJORA A FUTURO: AGREGAR EL DESCUENTO APLICADO A CADA PRODUCTO DEL CARRITO
+    //#MEJORA: MOSTRAR EL % DE DESCUENTO , AUNQE LO DICE EN EL CODIGO DE DSCT
+    @PostMapping("/user/{userId}/apply-coupon")
+    public ResponseEntity<List<CartItem>> applyCoupon(@PathVariable Long userId, @RequestBody CouponRequestDTO request) {
+        try {
+            List<CartItem> discountedCart = service.applyCoupon(userId, request.getCouponCode());
+            return ResponseEntity.ok(discountedCart);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleGlobalError(Exception ex) {
+        return ResponseEntity.badRequest().build();
+    }
+}

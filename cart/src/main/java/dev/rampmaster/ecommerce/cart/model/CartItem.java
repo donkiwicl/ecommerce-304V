@@ -1,52 +1,47 @@
 package dev.rampmaster.ecommerce.cart.model;
 
+import dev.rampmaster.ecommerce.cart.DTO.ProductDTO;
+import dev.rampmaster.ecommerce.cart.DTO.UserDTO;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "cart_items")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class CartItem {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long userId;
     private Long productId;
     private Integer quantity;
 
-    public CartItem() {
-    }
+    @Transient
+    private ProductDTO product;
 
-    public CartItem(Long id, Long userId, Long productId, Integer quantity) {
-        this.id = id;
-        this.userId = userId;
-        this.productId = productId;
-        this.quantity = quantity;
-    }
+    @Transient
+    private UserDTO user;
 
-    public Long getId() {
-        return id;
-    }
+    @Builder.Default
+    private String status = "PENDING";
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    @Column(name="create_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public Long getProductId() {
-        return productId;
-    }
-
-    public void setProductId(Long productId) {
-        this.productId = productId;
-    }
-
-    public Integer getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        if(this.status == null){
+            this.status = "PENDING";
+        }
     }
 }
-
